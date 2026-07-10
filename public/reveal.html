@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle · Reveal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700&family=Spectral:wght@300;400;500&display=swap');
+  :root{
+    --void: #120a1f; --void-deep:#0a0614; --violet:#3a2461; --violet-soft:#4d3178;
+    --gold:#c9a24b; --gold-bright:#e8c877; --mist:#cfc2e6;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, var(--violet-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 110%, var(--violet) 0%, transparent 60%),
+      var(--void-deep);
+    color:var(--mist); font-family:'Spectral', serif;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .card{
+    position:relative; width:100%; max-width:460px; text-align:center;
+    padding:48px 36px 40px; border-radius:4px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(201,162,75,0.25);
+    box-shadow: 0 0 0 1px rgba(201,162,75,0.06), 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .eyebrow{ font-size:11px; letter-spacing:3px; text-transform:uppercase; color:rgba(201,162,75,0.85); margin-bottom:6px; }
+  h1{ font-family:'Cormorant Garamond', serif; font-weight:700; font-size:34px; color:#f4ecff; margin-bottom:28px; }
+  .reveal-row{ margin-bottom:26px; }
+  .reveal-value{ font-family:'Cormorant Garamond', serif; font-size:44px; color:var(--gold-bright); min-height:54px; word-break:break-word; }
+  .reveal-empty{ color:rgba(207,194,230,0.35); font-size:22px; }
+  .ts{ font-size:12px; color:rgba(207,194,230,0.4); margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="eyebrow">Oracle · Reveal</div>
+  <h1>What was spoken</h1>
+  <div class="reveal-row">
+    <div class="eyebrow">Word</div>
+    <div class="reveal-value" id="wordOut"><span class="reveal-empty">waiting...</span></div>
+  </div>
+  <div class="reveal-row">
+    <div class="eyebrow">Number</div>
+    <div class="reveal-value" id="numOut"><span class="reveal-empty">waiting...</span></div>
+  </div>
+  <div class="ts" id="tsOut"></div>
+</div>
+
+<script>
+const wordOut = document.getElementById('wordOut');
+const numOut = document.getElementById('numOut');
+const tsOut = document.getElementById('tsOut');
+let lastTs = 0;
+
+function fmtTime(ts){
+  return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+
+async function poll(){
+  try{
+    const res = await fetch('/api/latest');
+    const data = await res.json();
+    if(data && data.ts && data.ts !== lastTs){
+      lastTs = data.ts;
+      wordOut.textContent = data.word;
+      numOut.textContent = data.number;
+      tsOut.textContent = 'received ' + fmtTime(data.ts);
+    }
+  }catch(err){ /* keep waiting */ }
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+</body>
+</html>
